@@ -42,6 +42,6 @@ quick-sharun --simple-test ./dist/*.AppImage
 # Verify headless analysis works with the bundled runtime and native binaries
 project_dir=$(mktemp -d)
 APPIMAGE_EXTRACT_AND_RUN=1 ./dist/*.AppImage \
-	ghidra-analyzeHeadless "$project_dir/project" SmokeTest \
+	ghidra-analyzeHeadless "$project_dir" SmokeTest \
 	-import /bin/true -deleteProject
 rm -rf "$project_dir"
