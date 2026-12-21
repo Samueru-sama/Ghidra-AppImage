@@ -40,7 +40,7 @@ echo "Installing debloated packages..."
 echo "---------------------------------------------------------------"
 get-debloated-pkgs --add-common --prefer-nano
 
-rm -rf /opt/ghidra/Extensions/Ghidra/Skeleton/src /opt/ghidra/GPL/DMG/src /opt/ghidra/docs /opt/ghidra/GPL/DemanglerGnu/src /opt/ghidra/licenses /opt/ghidra/GPL/licenses
+rm -rf /opt/ghidra/Extensions/Ghidra/Skeleton/src /opt/ghidra/GPL/DMG/src /opt/ghidra/docs /opt/ghidra/licenses /opt/ghidra/GPL/licenses
 
 # ghidra's launchers ask for a JDK, but a JRE can run it just fine
 sed -i 's/JAVA_TYPE_ARG="-jdk_home"/JAVA_TYPE_ARG="-java_home"/' /opt/ghidra/support/launch.sh
@@ -81,6 +81,7 @@ if [ "$ARCH" = aarch64 ]; then
 		/opt/ghidra/GPL/DemanglerGnu/os/linux_x86_64 \
 		/opt/ghidra/Extensions/Ghidra/Skeleton/os/linux_x86_64
 fi
+rm -rf /opt/ghidra/GPL/DemanglerGnu/src
 
 # Build a minimal runtime with the modules Ghidra uses.
 jbr_modules=java.base,java.desktop,java.instrument,java.net.http,java.rmi
