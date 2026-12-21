@@ -38,3 +38,10 @@ quick-sharun --make-appimage
 # Test the app for 12 seconds, if the test fails due to the app
 # having issues running in the CI use --simple-test instead
 quick-sharun --simple-test ./dist/*.AppImage
+
+# Verify headless analysis works with the bundled runtime and native binaries
+project_dir=$(mktemp -d)
+APPIMAGE_EXTRACT_AND_RUN=1 ./dist/*.AppImage \
+	ghidra-analyzeHeadless "$project_dir/project" SmokeTest \
+	-import /bin/true -deleteProject
+rm -rf "$project_dir"
