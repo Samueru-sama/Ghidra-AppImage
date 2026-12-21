@@ -3,7 +3,11 @@
 set -eu
 
 ARCH=$(uname -m)
-VERSION=$(pacman -Q ghidra | awk '{print $2; exit}')
+if [ -f /opt/ghidra-version ]; then
+	VERSION=$(cat /opt/ghidra-version)
+else
+	VERSION=$(pacman -Q ghidra | awk '{print $2; exit}')
+fi
 export ARCH VERSION
 export OUTPATH=./dist
 export ADD_HOOKS="self-updater.hook"
