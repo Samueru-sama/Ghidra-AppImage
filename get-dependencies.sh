@@ -19,9 +19,6 @@ rm -rf /opt/ghidra/Extensions/Ghidra/Skeleton/src /opt/ghidra/GPL/DMG/src /opt/g
 sed -i 's/JAVA_TYPE_ARG="-jdk_home"/JAVA_TYPE_ARG="-java_home"/' /opt/ghidra/support/launch.sh
 grep -q 'JAVA_TYPE_ARG="-java_home"' /opt/ghidra/support/launch.sh
 
-# quick-sharun would dereference this symlink and copy all of /usr/share/man
-rm -rf /usr/lib/jvm/java-*/man
-
 case "$ARCH" in
 	x86_64)  JBR_ARCH=x64 ;;
 	aarch64) JBR_ARCH=aarch64 ;;
@@ -30,11 +27,24 @@ esac
 
 JBR_VERSION=25.0.5.1
 JBR_BUILD=b635.117
-JBR_TARBALL="jbr-${JBR_VERSION}-linux-${JBR_ARCH}-${JBR_BUILD}.tar.gz"
+JBR_TARBALL="jbrsdk-${JBR_VERSION}-linux-${JBR_ARCH}-${JBR_BUILD}.tar.gz"
 mkdir -p /usr/lib/jvm
 curl -fL -o "/usr/lib/jvm/$JBR_TARBALL" "https://cache-redirector.jetbrains.com/intellij-jbr/$JBR_TARBALL"
 curl -fL -o "/usr/lib/jvm/$JBR_TARBALL.checksum" "https://cache-redirector.jetbrains.com/intellij-jbr/$JBR_TARBALL.checksum"
 (cd /usr/lib/jvm && sha512sum -c "$JBR_TARBALL.checksum" && tar -xzf "$JBR_TARBALL" && rm -f "$JBR_TARBALL" "$JBR_TARBALL.checksum")
+
+# Build a minimal runtime with the modules Ghidra uses.
+jbr_sdk="/usr/lib/jvm/jbrsdk-${JBR_VERSION}-linux-${JBR_ARCH}-${JBR_BUILD}"
+jbr_modules=java.base,java.desktop,java.instrument,java.net.http,java.rmi
+jbr_modules=$jbr_modules,java.scripting,java.security.jgss,java.sql,jdk.charsets
+jbr_modules=$jbr_modules,jdk.compiler,jdk.httpserver,jdk.jfr,jdk.jshell
+jbr_modules=$jbr_modules,jdk.management,jdk.net,jdk.security.auth,jdk.unsupported
+"$jbr_sdk/bin/jlink" \
+	--add-modules "$jbr_modules" \
+	--strip-debug --no-header-files --no-man-pages --compress=zip-6 \
+	--output /usr/lib/jvm/jbr
+rm -rf "$jbr_sdk"
+find /usr/lib/jvm/jbr/lib -type f -name '*.so' -exec strip --strip-unneeded {} +
 
 mkdir -p ./AppDir/bin
 cp -rv /opt/ghidra/* ./AppDir/bin
